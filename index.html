@@ -56,9 +56,9 @@
     position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
     align-items: center; justify-content: flex-start; color: #fff; overflow-y: auto; overflow-x: hidden;
     padding: 40px 20px 80px;
-    background: radial-gradient(ellipse at center, rgba(30,50,70,0.88), rgba(8,12,20,0.96));
+    background-color: rgba(8,12,20,0.94);
     transition: opacity 0.5s;
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-image: radial-gradient(ellipse at center, rgba(30,50,70,0.86), rgba(8,12,20,0.96)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   }
   #overlay.hidden { opacity: 0; pointer-events: none; }
   #overlay .logo-block {
@@ -660,7 +660,7 @@
   <div class="splash-track"><div class="splash-fill" id="splashFill"></div></div>
   <div class="splash-tip" id="splashTip">正在生成世界…</div>
   <button id="splashRetry">加载较慢？点我重新加载</button>
-  <div id="splashVer">v2.7.0</div>
+  <div id="splashVer">v2.8.0 · 免登录离线版</div>
 </div>
 <script>
 (function () {
@@ -769,16 +769,24 @@
   <img class="logo-block" id="ovLogo" src="data:image/png;base64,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" alt="方块世界">
   <h1>VoxelCraft</h1>
   <div class="sub">方块世界 · 开放世界体素沙盒</div>
-  <div class="ver">v2.7.0 GTA EDITION</div>
+  <div class="ver">v2.8.0 GTA EDITION · 免登录离线版</div>
   <div class="watermark">Basic Hu</div>
-  <button id="startBtn">🎮 开始游戏</button>
+  <button id="startBtn">🎮 开始游戏（免登录）</button>
   <button id="hostBtn">🏠 开房间（主机模式）</button>
   <button id="mpBtn">🌐 联机大厅</button>
   <button id="soloBtn" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);margin-top:4px;">⚙️ 单机模式</button>
 
+  <!-- 离线身份（免登录 · 本地存档） -->
+  <div id="offlineBox" style="margin-top:12px;width:300px;max-width:85vw;display:flex;align-items:center;gap:6px;padding:8px 12px;box-sizing:border-box;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:10px;">
+    <span style="font-size:12px;opacity:.8;white-space:nowrap;">👤 离线身份</span>
+    <input id="offlineNameInput" placeholder="输入昵称" maxlength="12" autocomplete="off" title="免登录 · 不联网 · 存档保存在本机" style="flex:1;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;font-size:12px;outline:none;font-family:inherit;">
+    <button id="offlineNameSave" style="padding:6px 12px;border-radius:6px;border:none;background:#5fa83a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">保存</button>
+  </div>
+
   <!-- 登录区（默认隐藏，联机/主机模式才显示） -->
   <div id="loginBox" class="overlay-section" style="display:none;">
-    <div class="section-title">🔑 账号登录 <span style="font-size:10px;opacity:.55;">（统一账号 · 注册/登录只走主服务器）</span></div>
+    <div class="section-title">🔑 账号登录 <span style="font-size:10px;opacity:.55;">（联机用；不登录也能玩，点下方绿色按钮）</span></div>
+    <button id="ovGuestBtn" style="width:100%;padding:10px 0;border-radius:8px;border:none;background:linear-gradient(180deg,#6ab83f,#3d7a25);color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:8px;letter-spacing:1px;">👤 游客进入（免登录 · 离线单机）</button>
     <input id="ovUsername" placeholder="账号" maxlength="16" autocomplete="off">
     <input id="ovPassword" placeholder="密码" type="password" maxlength="20" autocomplete="off">
     <input id="ovName" placeholder="昵称" maxlength="12">
@@ -878,6 +886,7 @@
 <!-- 联机连接面板 -->
 <div id="mpPanel">
   <h2>🌐 联机模式</h2>
+  <button id="mpGuestBtn" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(180deg,#6ab83f,#3d7a25);color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:8px;">👤 不登录 · 离线单机游玩</button>
   <button id="mpPublicBtn" style="width:100%;padding:9px;border-radius:8px;border:1px solid #2ecc71;background:#27ae60;color:#fff;font-size:13px;cursor:pointer;margin-bottom:8px;">⚡ 一键连接公共服务器（不同网络也能玩）</button>
   <input id="mpServer" placeholder="服务器地址" value="wss://basicgame.cc.cd">
   <input id="mpUsername" placeholder="账号 (2-16位)" maxlength="16">
@@ -3116,22 +3125,62 @@ const startBtn = document.getElementById('startBtn');
 let started = false;
 let uiLockSuppress = false;
 
-startBtn.addEventListener('click', () => {
-  // H5 发布版：直接进入本地单机世界（不依赖任何外部服务器）
+/* ============================================================
+   离线登录（免账号 · 游客身份 · 不联网）
+   ============================================================ */
+function vxGetGuest(forceNew) {
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem('vxGuest') || 'null'); } catch (e) {}
+  if (!g || !g.id || forceNew) {
+    const rnd = Math.floor(1000 + Math.random() * 9000);
+    g = { id: 'guest_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), name: '玩家' + rnd, created: Date.now() };
+    try { localStorage.setItem('vxGuest', JSON.stringify(g)); } catch (e) {}
+  }
+  return g;
+}
+function vxSetGuestName(name) {
+  const g = vxGetGuest(false);
+  const nm = String(name || '').trim().slice(0, 12) || g.name;
+  g.name = nm;
+  try { localStorage.setItem('vxGuest', JSON.stringify(g)); } catch (e) {}
+  const inp = document.getElementById('offlineNameInput');
+  if (inp) inp.value = nm;
+  return g;
+}
+function vxRefreshOfflineUI() {
+  const g = vxGetGuest(false);
+  const inp = document.getElementById('offlineNameInput');
+  if (inp && document.activeElement !== inp) inp.value = g.name;
+}
+
+// 免登录直接进入单机世界：无网络请求、无账号校验、存档保存在本机
+function enterOfflineGame(reason) {
+  const g = vxGetGuest(false);
+  try { mp.enabled = false; } catch (e) {}
+  try { mp.connected = false; mp.playerToken = 'offline'; mp.playerName = g.name; } catch (e) {}
+  try { localStorage.setItem('vxOfflineName', g.name); localStorage.setItem('vxLastMode', 'offline'); } catch (e) {}
+  const lb = document.getElementById('loginBox'); if (lb) lb.style.display = 'none';
+  const mpP = document.getElementById('mpPanel'); if (mpP) mpP.classList.remove('show');
   overlay.classList.add('hidden');
-  if (!started) { started = true; document.body.classList.add('playing'); showToast('欢迎来到方块世界！'); }
+  if (!started) { started = true; document.body.classList.add('playing'); }
+  showToast((reason || '离线登录成功') + ' · ' + g.name + '（免登录）');
   if (!isTouchDevice) { try { controls.lock(); } catch (e) {} }
-});
+}
+
+startBtn.addEventListener('click', () => { enterOfflineGame('离线进入 · 欢迎来到方块世界'); });
 
 // 单机模式按钮
-document.getElementById('soloBtn').addEventListener('click', () => {
-  if (isTouchDevice) {
-    overlay.classList.add('hidden');
-    if (!started) { started = true; document.body.classList.add('playing'); showToast('单机模式 - 欢迎来到方块世界！'); }
-  } else {
-    controls.lock();
-  }
+document.getElementById('soloBtn').addEventListener('click', () => { enterOfflineGame('单机模式'); });
+
+// 离线身份昵称保存
+document.getElementById('offlineNameSave').addEventListener('click', () => {
+  const g = vxSetGuestName(document.getElementById('offlineNameInput').value);
+  showToast('离线昵称已保存：' + g.name);
 });
+document.getElementById('offlineNameInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('offlineNameSave').click(); }
+});
+vxRefreshOfflineUI();
 controls.addEventListener('lock', () => {
   overlay.classList.add('hidden');
   if (!started) { started = true; document.body.classList.add('playing'); showToast('欢迎来到方块世界！'); }
@@ -3240,6 +3289,10 @@ function mpLogin() {
     // 方式2：回退到 WebSocket（兼容 Java 版服务器 APK，无 HTTP 接口）
     mpLoginWs(server, username, password, name);
   });
+  setTimeout(() => {
+    const st = document.getElementById('mpStatus');
+    if (st && /正在/.test(st.textContent)) st.textContent = '网络较慢或不可用…可点上方「👤 不登录 · 离线单机游玩」直接玩';
+  }, 6000);
 }
 
 function mpLoginWs(server, username, password, name) {
@@ -3257,7 +3310,7 @@ function mpLoginWs(server, username, password, name) {
         }
       } catch (err) {}
     };
-    ws.onerror = () => { document.getElementById('mpStatus').textContent = '无法连接服务器'; };
+    ws.onerror = () => { document.getElementById('mpStatus').textContent = '无法连接服务器（可点上方「👤 不登录 · 离线单机游玩」）'; };
   } catch (e) { document.getElementById('mpStatus').textContent = '连接失败: ' + e.message; }
 }
 
@@ -3300,7 +3353,7 @@ function mpRegisterWs(server, username, password, name) {
         }
       } catch (err) {}
     };
-    ws.onerror = () => { document.getElementById('mpStatus').textContent = '无法连接服务器'; };
+    ws.onerror = () => { document.getElementById('mpStatus').textContent = '无法连接服务器（可点上方「👤 不登录 · 离线单机游玩」）'; };
   } catch (e) { document.getElementById('mpStatus').textContent = '连接失败: ' + e.message; }
 }
 
@@ -3797,6 +3850,8 @@ document.getElementById('mpBackBtn').addEventListener('click', () => {
 });
 document.getElementById('mpLoginBtn').addEventListener('click', mpLogin);
 document.getElementById('mpRegBtn').addEventListener('click', mpRegister);
+document.getElementById('ovGuestBtn').addEventListener('click', () => enterOfflineGame('游客离线登录'));
+document.getElementById('mpGuestBtn').addEventListener('click', () => enterOfflineGame('离线游玩'));
 document.getElementById('mpPublicBtn').addEventListener('click', () => {
   document.getElementById('mpServer').value = PUBLIC_RELAY;
   const u = document.getElementById('mpUsername').value.trim();
@@ -3918,7 +3973,7 @@ async function ovLogin() {
           }
         } catch (err) {}
       };
-      ws.onerror = () => { setStatus('无法连接服务器', '#e74c3c'); };
+      ws.onerror = () => { setStatus('无法连接服务器（可点上方「👤 游客进入」离线游玩）', '#e74c3c'); };
     } catch (e) { setStatus('连接失败', '#e74c3c'); }
     return;
   }
@@ -4366,7 +4421,7 @@ function initTouchControls() {
 
   document.getElementById('touchControls').classList.add('active');
   document.getElementById('startBtn').classList.add('touch-start');
-  document.getElementById('startBtn').textContent = '🎮 开始游戏';
+  document.getElementById('startBtn').textContent = '🎮 开始游戏（免登录）';
 
   // 热栏加大
   const slots = document.querySelectorAll('.slot');
