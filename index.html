@@ -49,6 +49,10 @@
     font-size: 11px; color: #fff; text-shadow: 1px 1px 2px #000; white-space: nowrap;
     opacity: 0; transition: opacity 0.15s;
   }
+  .slot .stack {
+    position: absolute; right: 3px; bottom: 1px; font-size: 13px; font-weight: 800; color: #fff;
+    text-shadow: 1px 1px 2px #000, -1px 1px 2px #000, 1px -1px 2px #000; pointer-events: none;
+  }
   .slot.active .name { opacity: 1; }
 
   /* 开始遮罩 */
@@ -390,7 +394,8 @@
 
   /* 动作按钮 */
   #touchActions {
-    position: absolute; bottom: 60px; right: 30px; display: flex; flex-direction: column; gap: 10px; pointer-events: all;
+    position: absolute; bottom: 46px; right: 18px; display: grid; grid-template-columns: repeat(2, 60px); gap: 10px;
+    pointer-events: all; z-index: 2;   /* 两列排布，避开右上角小地图和中间物品栏 */
   }
   .touch-btn {
     width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3);
@@ -400,7 +405,9 @@
     -webkit-tap-highlight-color: transparent;
   }
   .touch-btn:active { background: rgba(255,255,255,0.2); }
-  .touch-btn.jump { font-size: 18px; background: rgba(52,152,219,0.3); }
+  .touch-btn.jump { font-size: 14px; background: rgba(52,152,219,0.3); }
+  .touch-btn, .drive-btn { flex-direction: column; gap: 1px; line-height: 1; }
+  .touch-btn small, .drive-btn small { font-size: 10px; opacity: 0.92; line-height: 1; white-space: nowrap; }
 
   #friendPanel .f-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   #friendPanel .f-online { color: #2ecc71; font-size: 10px; margin-left: auto; }
@@ -629,14 +636,53 @@
     #tHand, #tExit, #tFix { width: 48px; height: 48px; font-size: 17px; }
     #weaponBar { bottom: 80px; }
     .wslot { width: 40px; height: 40px; font-size: 18px; }
-    #touchActions { bottom: 46px; right: 18px; gap: 7px; }
-    .touch-btn { width: 46px; height: 46px; font-size: 18px; border-width: 1.5px; }
+    #touchActions { bottom: 46px; right: 18px; gap: 7px; grid-template-columns: repeat(2, 46px); }
+    .touch-btn { width: 46px; height: 46px; font-size: 16px; border-width: 1.5px; }
+    .touch-btn small, .drive-btn small { font-size: 9px; }
     #overlay .logo-block { width: 92px !important; height: 92px !important; margin-bottom: 8px !important; border-radius: 18px !important; }
     #overlay h1 { font-size: 32px !important; letter-spacing: 4px; margin-bottom: 2px; }
     #overlay .sub { margin-bottom: 16px !important; font-size: 11px !important; letter-spacing: 2px; }
     #overlay .ver { margin-bottom: 12px !important; }
     #startBtn { padding: 12px 40px !important; font-size: 18px !important; letter-spacing: 2px !important; }
     #overlay { padding-top: 22px !important; }
+  }
+
+  /* ===== v2.9.1 触屏修复：热栏层级 / 顶部工具条 / 触屏设置 / 终端 ===== */
+  #hotbar { z-index: 30; }                       /* 必须高于 lookArea(20)，否则右半部分格子点不到 */
+  body.is-touch #viewBtn { display: none !important; }   /* 原固定 🎥 按钮正好压住跳跃键，触屏改用顶部工具条 */
+  #vitals { pointer-events: none; }               /* 血条/饥饿值不拦截顶部工具条点击 */
+  #touchSave { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; pointer-events: all; z-index: 31; }
+  #touchSave .tb {
+    padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(0,0,0,0.45); color: #fff; font-size: 11px; white-space: nowrap;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  body.joy-right #joyBase { left: auto; right: 40px; }
+  body.joy-right #lookArea { right: auto; left: 0; }
+  body.joy-right.driving #driveControls { right: auto; left: 26px; }
+  .vc-modal { position: fixed; inset: 0; z-index: 85; display: none; align-items: center; justify-content: center; background: rgba(3,6,10,0.72); padding: 10px; }
+  .vc-modal.show { display: flex; }
+  .vc-panel {
+    width: min(94vw, 480px); max-height: 92vh; overflow: auto; color: #dbe7f3; font-size: 12px;
+    background: linear-gradient(160deg, #16222e, #0a1017); border: 1px solid rgba(127,215,255,0.35);
+    border-radius: 12px; padding: 12px 14px; box-shadow: 0 18px 50px rgba(0,0,0,0.7);
+  }
+  .vc-panel h3 { margin: 0 0 8px; font-size: 15px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .vc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin: 4px 0; background: rgba(255,255,255,0.05); border-radius: 8px; }
+  .vc-row input[type=checkbox] { width: 20px; height: 20px; }
+  .vc-row input[type=range] { width: 46%; }
+  .vc-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .vc-btns button { flex: 1; padding: 8px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+  #termLog {
+    height: 44vh; max-height: 230px; overflow-y: auto; background: #05090d; border: 1px solid rgba(127,215,255,0.25);
+    border-radius: 8px; padding: 8px; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; color: #9fe8b8;
+  }
+  #termLog .e { color: #ff8a8a; } #termLog .i { color: #7fd7ff; } #termLog .c { color: #ffd54a; }
+  #termInput {
+    width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(127,215,255,0.35); background: #05090d; color: #d6ffe6;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; outline: none;
   }
 
   /* 开始游戏前不显示游戏内 HUD，保持开始界面干净 */
@@ -660,7 +706,7 @@
   <div class="splash-track"><div class="splash-fill" id="splashFill"></div></div>
   <div class="splash-tip" id="splashTip">正在生成世界…</div>
   <button id="splashRetry">加载较慢？点我重新加载</button>
-  <div id="splashVer">v2.8.0 · 免登录离线版</div>
+  <div id="splashVer">v2.9.1 · 触屏修复 · 开服终端 · 触屏版</div>
 </div>
 <script>
 (function () {
@@ -769,7 +815,7 @@
   <img class="logo-block" id="ovLogo" src="data:image/png;base64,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" alt="方块世界">
   <h1>VoxelCraft</h1>
   <div class="sub">方块世界 · 开放世界体素沙盒</div>
-  <div class="ver">v2.8.0 GTA EDITION · 免登录离线版</div>
+  <div class="ver">v2.9.1 · 触屏修复 · 开服终端 · 触屏版</div>
   <div class="watermark">Basic Hu</div>
   <button id="startBtn">🎮 开始游戏（免登录）</button>
   <button id="hostBtn">🏠 开房间（主机模式）</button>
@@ -863,23 +909,51 @@
   </div>
   <div id="lookArea"></div>
   <div id="touchActions">
-    <div class="touch-btn" id="tBreak" title="破坏">⛏️</div>
-    <div class="touch-btn" id="tPlace" title="放置">🧱</div>
-    <div class="touch-btn jump" id="tJump" title="跳跃">▲</div>
-    <div class="touch-btn" id="tChat" title="聊天" style="font-size:16px;">💬</div>
-    <div class="touch-btn" id="tRide" title="上下车" style="font-size:16px;">🚗</div>
-    <div class="touch-btn" id="tRecipe" title="配方" style="font-size:16px;">📋</div>
+    <div class="touch-btn" id="tBreak" title="破坏方块">⛏️<small>挖掘</small></div>
+    <div class="touch-btn" id="tPlace" title="放置方块">🧱<small>放置</small></div>
+    <div class="touch-btn jump" id="tJump" title="跳跃">▲<small>跳跃</small></div>
+    <div class="touch-btn" id="tChat" title="聊天">💬<small>聊天</small></div>
+    <div class="touch-btn" id="tRide" title="上下车">🚗<small>上下车</small></div>
+    <div class="touch-btn" id="tRecipe" title="配方与物品栏">📋<small>配方</small></div>
   </div>
   <div id="driveControls">
-    <div class="drive-btn" id="tExit" title="下车">🚪</div>
-    <div class="drive-btn" id="tGas" title="油门">▲</div>
-    <div class="drive-btn" id="tBrake" title="刹车 / 倒车">▼</div>
-    <div class="drive-btn" id="tHand" title="手刹">✋</div>
-    <div class="drive-btn" id="tFix" title="脱困 / 挪车">🔧</div>
+    <div class="drive-btn" id="tExit" title="下车">🚪<small>下车</small></div>
+    <div class="drive-btn" id="tGas" title="油门">▲<small>油门</small></div>
+    <div class="drive-btn" id="tBrake" title="刹车 / 倒车">▼<small>刹车</small></div>
+    <div class="drive-btn" id="tHand" title="手刹">✋<small>手刹</small></div>
+    <div class="drive-btn" id="tFix" title="脱困 / 挪车">🔧<small>脱困</small></div>
   </div>
-  <div id="touchSave" style="position:absolute;top:10px;right:40%;display:flex;gap:6px;pointer-events:all;">
-    <button id="tSave" style="padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.4);color:#fff;font-size:11px;">💾存</button>
-    <button id="tLoad" style="padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.4);color:#fff;font-size:11px;">📂读</button>
+  <div id="touchSave">
+    <button class="tb" id="tSave">💾存</button>
+    <button class="tb" id="tLoad">📂读</button>
+    <button class="tb" id="tView">🎥视角</button>
+    <button class="tb" id="tCfg">⚙️设置</button>
+    <button class="tb" id="tTerm">📟终端</button>
+  </div>
+</div>
+
+<!-- 触屏设置 -->
+<div class="vc-modal" id="touchCfg">
+  <div class="vc-panel">
+    <h3>⚙️ 触屏设置 <span id="cfgClose" style="cursor:pointer;font-size:16px;">✖</span></h3>
+    <div class="vc-row"><span>左右反转（摇杆 / 车辆转向）</span><input type="checkbox" id="cfgInvMoveX"></div>
+    <div class="vc-row"><span>前后反转（摇杆上下）</span><input type="checkbox" id="cfgInvMoveZ"></div>
+    <div class="vc-row"><span>视角左右反转</span><input type="checkbox" id="cfgInvLookX"></div>
+    <div class="vc-row"><span>视角上下反转</span><input type="checkbox" id="cfgInvLookY"></div>
+    <div class="vc-row"><span>摇杆放在右侧</span><input type="checkbox" id="cfgJoyRight"></div>
+    <div class="vc-row"><span>视角灵敏度</span><input type="range" id="cfgSens" min="0.5" max="2.5" step="0.1" value="1"></div>
+    <div style="font-size:11px;opacity:.6;margin-top:6px;line-height:1.6;">默认方向：摇杆上推 = 前进，右推 = 右移；右半屏向右滑 = 视角右转。觉得不顺手可在这里反转，设置自动保存。</div>
+    <div class="vc-btns"><button id="cfgReset" style="background:rgba(255,255,255,.12);color:#fff;">恢复默认</button><button id="cfgOk" style="background:#3ddc84;color:#062;">完成</button></div>
+  </div>
+</div>
+
+<!-- 游戏内终端 -->
+<div class="vc-modal" id="termPanel">
+  <div class="vc-panel">
+    <h3>📟 方块世界终端 <span id="termClose" style="cursor:pointer;font-size:16px;">✖</span></h3>
+    <div id="termLog"></div>
+    <input id="termInput" placeholder="输入命令，help 查看全部（Enter 执行）" autocomplete="off" spellcheck="false">
+    <div style="font-size:11px;opacity:.6;margin-top:6px;">常用：server 域名 · host [端口] 开服 · domain 域名 绑定域名 · join 地址 · who · say 文本 · status</div>
   </div>
 </div>
 
@@ -1541,6 +1615,12 @@ function blockIcon(blockId) {
    配方系统
    ============================================================ */
 const inventory = {}; // blockId/toolId → count
+const MAX_STACK = 100; // 我的世界式堆叠上限：100 个为一组，超出自动分到下一格
+// 初始生存物资（快捷栏只显示拥有的物品；用完自动消失）
+(function initStarterInventory() {
+  const starter = { [BLOCK.GRASS]: 250, [BLOCK.DIRT]: 100, [BLOCK.STONE]: 100, [BLOCK.WOOD]: 64, [BLOCK.PLANK]: 100, [BLOCK.GLASS]: 50 };
+  for (const k in starter) inventory[k] = starter[k];
+})();
 const RECIPES = [
   { name:'铁锭', icon:'🪙', need:{8:1}, result:{ type:'item',id:20,count:1 } },              // 粗铁块→铁锭
   { name:'粗铁块', icon:'🔩', need:{7:4}, result:{ type:'block',id:8,count:1 } },             // 铁矿石4→粗铁块
@@ -1642,6 +1722,7 @@ function renderRecipePanel() {
 }
 
 function updateInventoryUI() {
+  if (typeof rebuildHotbar === 'function') rebuildHotbar();
   const el = document.getElementById('invDisplay');
   if (!el) return;
   const items = [];
@@ -2693,11 +2774,12 @@ camera.position.copy(player.position).add(new THREE.Vector3(0, EYE_HEIGHT, 0));
 
 const keys = {};
 document.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;   // 在输入框/终端里打字不触发游戏按键
   keys[e.code] = true;
   // 数字键切换方块
   if (e.code.startsWith('Digit')) {
     const n = parseInt(e.code.slice(5));
-    if (n >= 1 && n <= HOTBAR_BLOCKS.length) selectSlot(n - 1);
+    if (n >= 1 && n <= (typeof hotbarSlots !== 'undefined' ? hotbarSlots.length : 0)) selectSlot(n - 1);
   }
   // B 键打开/关闭 配方 & 物品栏
   if (e.code === 'KeyB') { e.preventDefault(); openRecipePanel(); }
@@ -2979,7 +3061,7 @@ function breakBlock() {
   const id = getBlock(x, y, z);
   if (id === undefined) return;
   const hardness = BLOCK_HARDNESS[id] || 1;
-  const tool = HOTBAR_BLOCKS[currentSlot];
+  const tool = currentHotbarBlock();
   const speed = (tool === TOOL.PICKAXE && (id === BLOCK.STONE || id === BLOCK.IRON_ORE || id === BLOCK.IRON_BLOCK)) ? 3
     : (tool === TOOL.AXE && id === BLOCK.WOOD) ? 3
     : (tool === TOOL.SHOVEL && (id === BLOCK.DIRT || id === BLOCK.SAND)) ? 3 : 1;
@@ -3014,11 +3096,16 @@ function placeBlock() {
       nz + 1 > pz - r && nz < pz + r) {
     return;
   }
-  const id = HOTBAR_BLOCKS[currentSlot];
+  const id = currentHotbarBlock();
+  if (id === null || id === undefined) { showToast('背包里没有可放置的物品 · 先去挖方块或合成'); return; }
   setBlock(nx, ny, nz, id);
   rebuildAt(nx, ny, nz);
+  inventory[id] = (inventory[id] || 0) - 1;
+  if (inventory[id] <= 0) delete inventory[id];
+  updateInventoryUI();
   if (mp.connected && mp.ws) mp.ws.send(JSON.stringify({ type: 'block_place', x: nx, y: ny, z: nz, blockId: id }));
-  showToast(`放置 ${BLOCK_NAMES[id]}`);
+  const left = inventory[id] || 0;
+  showToast(`放置 ${BLOCK_NAMES[id]} · 剩 ${left}`);
 }
 
 document.addEventListener('mousedown', e => {
@@ -3036,26 +3123,43 @@ document.addEventListener('contextmenu', e => e.preventDefault());
    ============================================================ */
 let currentSlot = 0;
 const hotbarEl = document.getElementById('hotbar');
+let hotbarSlots = [];               // 动态分组 [{id, count}]：只显示拥有的物品，每组最多 MAX_STACK(100) 个
 
-function buildHotbar() {
+function currentHotbarBlock() {
+  return (currentSlot >= 0 && currentSlot < hotbarSlots.length) ? hotbarSlots[currentSlot].id : null;
+}
+// 我的世界式物品栏：按 HOTBAR_BLOCKS 顺序展开 inventory，每组最多 100 个；没有物品就不显示
+function rebuildHotbar() {
+  const groups = [];
+  for (const id of HOTBAR_BLOCKS) {
+    let n = inventory[id] || 0;
+    while (n > 0) { const c = Math.min(MAX_STACK, n); groups.push({ id, count: c }); n -= c; }
+  }
+  hotbarSlots = groups;
+  if (currentSlot >= groups.length) currentSlot = Math.max(0, groups.length - 1);
   hotbarEl.innerHTML = '';
-  HOTBAR_BLOCKS.forEach((id, i) => {
+  if (!groups.length) { hotbarEl.style.display = 'none'; return; }
+  hotbarEl.style.display = '';
+  groups.forEach((g, i) => {
     const slot = document.createElement('div');
-    slot.className = 'slot' + (i === 0 ? ' active' : '');
+    slot.className = 'slot' + (i === currentSlot ? ' active' : '');
     slot.dataset.index = i;
     slot.innerHTML = `
-      <span class="num">${i + 1}</span>
-      <img class="swatch" src="${blockIcon(id)}" alt="">
-      <span class="name">${BLOCK_NAMES[id]}</span>
+      <img class="swatch" src="${blockIcon(g.id)}" alt="">
+      <span class="stack">${g.count}</span>
+      <span class="name">${BLOCK_NAMES[g.id]}</span>
     `;
     slot.addEventListener('click', () => selectSlot(i));
     hotbarEl.appendChild(slot);
   });
+  if (typeof window.__layoutTouchHotbar === 'function') window.__layoutTouchHotbar();
 }
+function buildHotbar() { rebuildHotbar(); }
 function selectSlot(i) {
+  if (i < 0 || i >= hotbarSlots.length) return;
   currentSlot = i;
   equippedTool = 0;                 // 选方块 = 收起武器
-  document.querySelectorAll('.slot').forEach((el, idx) => {
+  document.querySelectorAll('#hotbar .slot').forEach((el, idx) => {
     el.classList.toggle('active', idx === i);
   });
   updateWeaponBar();
@@ -3271,7 +3375,7 @@ function mpLogin() {
   const username = document.getElementById('mpUsername').value.trim();
   const password = document.getElementById('mpPassword').value.trim();
   const name = document.getElementById('mpName').value.trim() || username;
-  const server = document.getElementById('mpServer').value.trim();
+  const server = normalizeServerUrl(document.getElementById('mpServer').value.trim());
   if (!username || !password) { document.getElementById('mpStatus').textContent = '请填写账号和密码'; return; }
 
   mp.server = server;
@@ -3318,7 +3422,7 @@ function mpRegister() {
   const username = document.getElementById('mpUsername').value.trim();
   const password = document.getElementById('mpPassword').value.trim();
   const name = document.getElementById('mpName').value.trim() || username;
-  const server = document.getElementById('mpServer').value.trim();
+  const server = normalizeServerUrl(document.getElementById('mpServer').value.trim());
   if (!username || !password) { document.getElementById('mpStatus').textContent = '请填写账号和密码'; return; }
 
   mp.server = server;
@@ -4103,7 +4207,7 @@ document.getElementById('ovCodeBtn').addEventListener('click', () => {
   }
 });
 document.getElementById('ovDirectBtn').addEventListener('click', () => {
-  const server = document.getElementById('ovServer').value.trim();
+  const server = normalizeServerUrl(document.getElementById('ovServer').value.trim());
   const name = document.getElementById('ovName').value.trim() || '玩家';
   if (!server) { document.getElementById('ovStatus').textContent = '请填写服务器地址'; return; }
   document.getElementById('ovStatus').textContent = '正在连接...';
@@ -4378,6 +4482,8 @@ placeBlock = function() {
 
 // 键盘快捷键
 document.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.code === 'Backquote') { e.preventDefault(); openTerminal(); return; }   // ` 键打开终端
   if (!controls.isLocked && !isTouchDevice) return;
   if (e.code === 'F5') { e.preventDefault(); saveGame(0); }
   if (e.code === 'F9') { e.preventDefault(); loadGame(0); }
@@ -4420,13 +4526,25 @@ function initTouchControls() {
   if (!isTouchDevice) return;
 
   document.getElementById('touchControls').classList.add('active');
+  document.body.classList.add('is-touch');
   document.getElementById('startBtn').classList.add('touch-start');
   document.getElementById('startBtn').textContent = '🎮 开始游戏（免登录）';
 
-  // 热栏加大
-  const slots = document.querySelectorAll('.slot');
-  slots.forEach(s => { s.style.width = '60px'; s.style.height = '60px'; });
-  document.getElementById('hotbar').style.gap = '10px';
+  // 热栏按屏幕宽度自适应（最多 9 格一排；物品少时只显示拥有的格子）
+  window.__layoutTouchHotbar = function () {
+    const hb = document.getElementById('hotbar');
+    const n = Math.max(1, hotbarSlots.length || 1);
+    const gap = 5;
+    const avail = Math.max(220, window.innerWidth - 24);
+    const size = Math.max(32, Math.min(50, Math.floor((avail - gap * (n - 1) - 14) / n)));
+    document.querySelectorAll('#hotbar .slot').forEach(s => { s.style.width = size + 'px'; s.style.height = size + 'px'; });
+    document.querySelectorAll('#hotbar .slot .swatch').forEach(im => { im.style.width = Math.round(size * 0.62) + 'px'; im.style.height = Math.round(size * 0.62) + 'px'; });
+    document.querySelectorAll('#hotbar .slot .stack').forEach(t => { t.style.fontSize = Math.max(10, Math.round(size * 0.26)) + 'px'; });
+    hb.style.gap = gap + 'px';
+    hb.style.maxWidth = (window.innerWidth - 8) + 'px';
+  };
+  window.addEventListener('resize', function () { if (window.__layoutTouchHotbar) window.__layoutTouchHotbar(); });
+  if (window.__layoutTouchHotbar) window.__layoutTouchHotbar();
 
   const joyBase = document.getElementById('joyBase');
   const joyStick = document.getElementById('joyStick');
@@ -4463,14 +4581,15 @@ function initTouchControls() {
         const ny = Math.sin(angle) * clamped;
         joyStick.style.transform = `translate(calc(-50% + ${nx}px), calc(-50% + ${ny}px))`;
         const strength = clamped / joyMaxR;
-        touchInput.moveX = Math.cos(angle) * strength;
-        touchInput.moveZ = -Math.sin(angle) * strength;   // 摇杆上推 = 前进（屏幕 y 轴向下为正，故取负）
+        touchInput.moveX = Math.cos(angle) * strength * (touchCfg.invMoveX ? -1 : 1);
+        touchInput.moveZ = -Math.sin(angle) * strength * (touchCfg.invMoveZ ? -1 : 1);   // 摇杆上推 = 前进（屏幕 y 轴向下为正，故取负）
       }
       if (t.identifier === lookId) {
         const dx = t.clientX - lookLast.x;
         const dy = t.clientY - lookLast.y;
-        touchInput.lookDX = dx * 0.004;
-        touchInput.lookDY = dy * 0.004;
+        const ls = 0.004 * (touchCfg.sens || 1);
+        touchInput.lookDX = dx * ls * (touchCfg.invLookX ? -1 : 1);
+        touchInput.lookDY = dy * ls * (touchCfg.invLookY ? -1 : 1);
         lookLast = { x: t.clientX, y: t.clientY };
       }
     }
@@ -4512,6 +4631,15 @@ function initTouchControls() {
   document.getElementById('tLoad').addEventListener('touchstart', e => {
     e.preventDefault(); loadGame(0); showToast('已加载');
   });
+  const bindTap = (id, fn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('touchstart', e => { e.preventDefault(); fn(); }, { passive: false });
+    el.addEventListener('click', e => { e.preventDefault(); fn(); });
+  };
+  bindTap('tView', () => toggleView());
+  bindTap('tCfg', () => openTouchCfg());
+  bindTap('tTerm', () => openTerminal());
 
   // 驾驶踏板（touch + mouse）
   const bindPedal = (id, key) => {
@@ -4554,13 +4682,217 @@ function initTouchControls() {
   });
   document.getElementById('hotbar').addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - swipeStartX;
-    if (Math.abs(dx) > 25) {
+    if (Math.abs(dx) > 25 && hotbarSlots.length > 1) {
       const dir = dx > 0 ? -1 : 1;
-      const next = (currentSlot + dir + HOTBAR_BLOCKS.length) % HOTBAR_BLOCKS.length;
+      const next = (currentSlot + dir + hotbarSlots.length) % hotbarSlots.length;
       selectSlot(next);
     }
   });
 }
+
+/* ============================================================
+   v2.9.1 触屏设置（方向反转 / 灵敏度 / 摇杆位置）
+   ============================================================ */
+const touchCfg = { invMoveX: false, invMoveZ: false, invLookX: false, invLookY: false, joyRight: false, sens: 1 };
+function loadTouchCfg() {
+  try { Object.assign(touchCfg, JSON.parse(localStorage.getItem('vcTouchCfg') || '{}')); } catch (e) {}
+  touchCfg.sens = Math.max(0.5, Math.min(2.5, Number(touchCfg.sens) || 1));
+  for (const k of ['invMoveX', 'invMoveZ', 'invLookX', 'invLookY', 'joyRight']) touchCfg[k] = !!touchCfg[k];
+}
+function saveTouchCfg() { try { localStorage.setItem('vcTouchCfg', JSON.stringify(touchCfg)); } catch (e) {} }
+function applyTouchCfg() {
+  document.body.classList.toggle('joy-right', !!touchCfg.joyRight);
+  const set = (id, v) => { const el = document.getElementById(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; };
+  set('cfgInvMoveX', touchCfg.invMoveX); set('cfgInvMoveZ', touchCfg.invMoveZ);
+  set('cfgInvLookX', touchCfg.invLookX); set('cfgInvLookY', touchCfg.invLookY);
+  set('cfgJoyRight', touchCfg.joyRight); set('cfgSens', touchCfg.sens);
+}
+function openTouchCfg() { applyTouchCfg(); document.getElementById('touchCfg').classList.add('show'); }
+function closeTouchCfg() { document.getElementById('touchCfg').classList.remove('show'); }
+(function initTouchCfgUI() {
+  loadTouchCfg(); applyTouchCfg();
+  const bindChk = (id, key) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => { touchCfg[key] = el.checked; saveTouchCfg(); applyTouchCfg(); });
+  };
+  bindChk('cfgInvMoveX', 'invMoveX'); bindChk('cfgInvMoveZ', 'invMoveZ');
+  bindChk('cfgInvLookX', 'invLookX'); bindChk('cfgInvLookY', 'invLookY'); bindChk('cfgJoyRight', 'joyRight');
+  const sens = document.getElementById('cfgSens');
+  if (sens) sens.addEventListener('input', () => { touchCfg.sens = Math.max(0.5, Math.min(2.5, Number(sens.value) || 1)); saveTouchCfg(); });
+  const ok = document.getElementById('cfgOk'); if (ok) ok.addEventListener('click', closeTouchCfg);
+  const x = document.getElementById('cfgClose'); if (x) x.addEventListener('click', closeTouchCfg);
+  const rs = document.getElementById('cfgReset');
+  if (rs) rs.addEventListener('click', () => {
+    Object.assign(touchCfg, { invMoveX: false, invMoveZ: false, invLookX: false, invLookY: false, joyRight: false, sens: 1 });
+    saveTouchCfg(); applyTouchCfg();
+  });
+})();
+
+/* ============================================================
+   v2.9.1 游戏内终端（自己开服 / 绑定域名 / 联机管理）
+   ============================================================ */
+function normalizeServerUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^wss?:\/\//i.test(s)) return s;
+  if (/^https?:\/\//i.test(s)) return s.replace(/^http/i, 'ws');
+  if (s.startsWith('//')) return 'wss:' + s;
+  if (/:\d+(\/|$)/.test(s)) return 'ws://' + s;     // 域名:端口 / IP:端口 → ws
+  return 'wss://' + s;                               // 纯域名 → 走 HTTPS 反向代理
+}
+const TERM_LOG_MAX = 200;
+const termHist = []; let termHistIdx = -1;
+function termLog(msg, cls) {
+  const box = document.getElementById('termLog'); if (!box) return;
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = '[' + hh + '] ' + msg;
+  box.appendChild(div);
+  while (box.childNodes.length > TERM_LOG_MAX) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function termHelp() {
+  termLog('可用命令（中英文均可）：', 'c');
+  termLog('  help / 帮助                 显示本帮助');
+  termLog('  server <地址|域名>          设置服务器地址（支持域名、http(s)://、ws(s)://、IP:端口）');
+  termLog('  host [端口] / 开服 [端口]   自己开服：安卓端启动内置服务器；其它平台给出开服与域名绑定步骤');
+  termLog('  domain <域名> / 绑定域名    绑定域名：保存为服务器地址并显示解析 / 反向代理步骤');
+  termLog('  join [地址] / 连接 [地址]   直接连接当前或指定服务器（免登录）');
+  termLog('  name <昵称>                 修改离线昵称');
+  termLog('  who / 玩家                  在线玩家列表');
+  termLog('  say <文本> / 喊话 <文本>    向联机服务器发消息');
+  termLog('  status / 状态               查看联机状态与当前地址');
+  termLog('  clear / close               清屏 / 关闭终端（桌面按 ` 键开关终端）');
+}
+function termExec(raw) {
+  const line = String(raw || '').trim();
+  if (!line) return;
+  termLog('> ' + line, 'i');
+  const sp = line.indexOf(' ');
+  const cmd = (sp < 0 ? line : line.slice(0, sp)).toLowerCase();
+  const arg = sp < 0 ? '' : line.slice(sp + 1).trim();
+  switch (cmd) {
+    case 'help': case 'h': case '?': case '帮助': termHelp(); break;
+    case 'clear': case 'cls': case '清屏': document.getElementById('termLog').innerHTML = ''; break;
+    case 'close': case 'exit': case 'quit': case '关闭': closeTerminal(); break;
+    case 'status': case '状态': {
+      termLog('联机：' + (mp.connected ? '已连接' : '未连接（单机 / 离线）'));
+      termLog('地址：' + (mp.server || localStorage.getItem('vxRelayCustom') || PUBLIC_RELAY) + (mp.room ? '   房间：' + mp.room : ''));
+      termLog('昵称：' + (mp.playerName || vxGetGuest(false).name) + '   在线玩家：' + Object.keys(mp.players || {}).length);
+      break;
+    }
+    case 'name': case '昵称': {
+      if (!arg) { termLog('当前昵称：' + vxGetGuest(false).name); break; }
+      const g = vxSetGuestName(arg); termLog('昵称已改为：' + g.name);
+      break;
+    }
+    case 'server': case '服务器': {
+      if (!arg) { termLog('当前服务器地址：' + (localStorage.getItem('vxRelayCustom') || PUBLIC_RELAY), 'i'); break; }
+      const url = normalizeServerUrl(arg);
+      try { localStorage.setItem('vxRelayCustom', url); } catch (e) {}
+      const els = ['mpServer', 'ovServer'];
+      els.forEach(id => { const el = document.getElementById(id); if (el) el.value = url; });
+      termLog('服务器地址已保存：' + url + '（支持域名，重新连接后生效）');
+      break;
+    }
+    case 'host': case '开服': case 'start': {
+      const port = parseInt(arg, 10) || 8080;
+      if (typeof ServerBridge !== 'undefined' && ServerBridge && typeof ServerBridge.startServer === 'function') {
+        try {
+          ServerBridge.startServer(port);
+          let ip = 'localhost'; try { ip = ServerBridge.getLocalIP() || ip; } catch (e) {}
+          termLog('内置服务器已启动：ws://' + ip + ':' + port, 'c');
+          termLog('同 WiFi 好友：终端输入 join ws://' + ip + ':' + port + '，或服务器地址填 ws://' + ip + ':' + port);
+          termLog('外网 / 域名访问：用 cloudflared tunnel --url http://' + ip + ':' + port + ' 或反代到你的域名，再执行 domain 你的域名');
+        } catch (e) { termLog('启动失败：' + e.message, 'e'); }
+      } else {
+        termLog('当前环境没有内置服务器（浏览器版）。自己开服步骤：', 'c');
+        termLog(' A. 中继服：在电脑 / 云服务器运行  node server.js  （监听 0.0.0.0:8080，可用 PORT=xxxx 改端口）');
+        termLog(' B. 绑定域名：域名 A 记录指向服务器 IP，用 Caddy / Nginx 反代 8080 并开启 HTTPS + WebSocket；');
+        termLog('    没有公网 IP：cloudflared tunnel --url http://localhost:8080 直接得到 https 域名');
+        termLog(' C. 开好后：玩家终端执行  join 你的域名  ，或  server wss://你的域名 保存地址');
+        termLog(' D. C++ 原生版：./voxelcraft --host 27015 自己开服，玩家用 --connect 你的域名:27015 连接');
+      }
+      break;
+    }
+    case 'domain': case '绑定域名': {
+      if (!arg) { termLog('用法：domain play.example.com', 'e'); break; }
+      const host = arg.replace(/^wss?:\/\//i, '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+      const url = normalizeServerUrl(arg);
+      try { localStorage.setItem('vxRelayCustom', url); } catch (e) {}
+      ['mpServer', 'ovServer'].forEach(id => { const el = document.getElementById(id); if (el) el.value = url; });
+      termLog('已把域名保存为服务器地址：' + url, 'c');
+      termLog('绑定步骤：');
+      termLog(' 1) 域名 ' + host + ' 添加 A 记录 → 服务器公网 IP（或 CNAME → 隧道域名）');
+      termLog(' 2) 服务器上运行中继：node server.js（0.0.0.0:8080）；用 Caddy / Nginx 反代并配置 HTTPS 证书、WebSocket 升级');
+      termLog(' 3) 没有公网 IP：cloudflared tunnel --url http://localhost:8080，把返回的域名 CNAME 到 ' + host);
+      termLog(' 4) 玩家终端输入 join ' + host + ' 或服务器地址填 ' + url + ' 即可加入');
+      break;
+    }
+    case 'join': case '连接': case 'connect': {
+      const url = normalizeServerUrl(arg || localStorage.getItem('vxRelayCustom') || document.getElementById('mpServer').value || PUBLIC_RELAY);
+      if (!url) { termLog('没有可连接的地址，先执行 server 你的域名', 'e'); break; }
+      const nm = vxGetGuest(false).name;
+      try { if (mp.ws) mp.ws.close(); } catch (e) {}
+      overlay.classList.add('hidden');
+      if (!started) { started = true; document.body.classList.add('playing'); }
+      termLog('正在连接 ' + url + ' ...（昵称 ' + nm + '）');
+      mpDoConnect(url, 'direct', nm, 'guest');
+      break;
+    }
+    case 'who': case 'players': case '玩家': {
+      if (!mp.connected) { termLog('未连接联机服务器（单机离线模式）'); break; }
+      const ids = Object.keys(mp.players || {});
+      termLog('在线玩家（' + (ids.length + 1) + '）：' + (mp.playerName || '我'));
+      ids.forEach(id => { const p = mp.players[id]; if (p) termLog('  #' + id + '  ' + (p.name || '玩家')); });
+      break;
+    }
+    case 'say': case '喊话': case 'chat': {
+      if (!arg) { termLog('用法：say 大家好', 'e'); break; }
+      if (mp.connected && mp.ws && mp.ws.readyState === 1) { mp.ws.send(JSON.stringify({ type: 'chat', msg: arg })); termLog('已发送：' + arg); }
+      else { mpAddChat('我', arg); termLog('未联机，仅在本地显示'); }
+      break;
+    }
+    default: termLog('未知命令：' + cmd + '（输入 help 查看全部）', 'e');
+  }
+}
+function openTerminal() {
+  const p = document.getElementById('termPanel'); if (!p) return;
+  p.classList.add('show');
+  if (!p.dataset.inited) {
+    p.dataset.inited = '1';
+    termLog('方块世界终端 v2.9.1 · 输入 help 查看命令', 'c');
+    termLog('开服：host  |  绑定域名：domain 你的域名  |  连接：join 地址', 'i');
+  }
+  const inp = document.getElementById('termInput');
+  setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+}
+function closeTerminal() {
+  const p = document.getElementById('termPanel'); if (p) p.classList.remove('show');
+  const inp = document.getElementById('termInput'); if (inp) { try { inp.blur(); } catch (e) {} }
+}
+(function initTerminalUI() {
+  const inp = document.getElementById('termInput');
+  if (!inp) return;
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = inp.value.trim(); inp.value = '';
+      if (v) { termHist.unshift(v); if (termHist.length > 40) termHist.pop(); }
+      termHistIdx = -1; termExec(v);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (termHistIdx + 1 < termHist.length) { termHistIdx++; inp.value = termHist[termHistIdx]; }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (termHistIdx > 0) { termHistIdx--; inp.value = termHist[termHistIdx]; }
+      else { termHistIdx = -1; inp.value = ''; }
+    } else if (e.key === 'Escape') { e.preventDefault(); closeTerminal(); }
+  });
+  const x = document.getElementById('termClose'); if (x) x.addEventListener('click', closeTerminal);
+})();
 
 // 触摸版 updatePlayer
 function updatePlayerTouch(dt) {
